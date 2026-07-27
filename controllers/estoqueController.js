@@ -20,6 +20,13 @@ const EstoqueController = {
 
       await EstoqueModel.atualizar(produto_id, novaQtd, novoMin);
 
+      // Alerta de ruptura iminente: registra/limpa timestamp de alerta crítico
+      if (novaQtd <= novoMin) {
+        await EstoqueModel.registrarAlerta(produto_id);
+      } else {
+        await EstoqueModel.limparAlerta(produto_id);
+      }
+
       // Regra de negócio: gera pedido de reposição automaticamente se abaixo do mínimo
       if (novaQtd < novoMin) {
         const jaExiste = await ReposicaoModel.jaExistePendente(produto_id);
